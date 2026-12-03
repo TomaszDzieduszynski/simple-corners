@@ -29,7 +29,7 @@ module SimpleCorners
     # those of a many-sided prism are fine). Part of a rounded surface is
     # reverted too: its neighbouring facets are extended until they meet.
     MIN_SIDE_ANGLE = 3.0
-    NAME = 'Revert to sharp edge'.freeze
+    NAME = 'Revert to Sharp Edge'.freeze
 
     # Reverts the selected surfaces. Returns true when the model changed.
     def self.run(model = Sketchup.active_model)
@@ -43,7 +43,7 @@ module SimpleCorners
         return false
       rescue StandardError => err
         SimpleCorners.log_error(NAME, err, true)
-        UI.messagebox("#{NAME} failed: #{err.message}\n(details in Window > Ruby Console)")
+        UI.messagebox("#{NAME} failed: #{err.message}\n(#{SimpleCorners::DEBUG_HINT})")
         return false
       end
       model.selection.clear

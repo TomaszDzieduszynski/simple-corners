@@ -450,9 +450,35 @@ class TestBridge < Minitest::Test
     tool.onLButtonDown(0, 2, 2, @view)
     assert_equal [:abort], model.ops.last
     assert_match(/failed: simulated bug/, UI.messages.last)
+    assert_match(/SimpleCorners\.debug = true/, UI.messages.last)
     assert_nil model.tool_history.last
   ensure
     SimpleCorners::Bridge.singleton_class.send(:alias_method, :compute, :orig_compute)
+  end
+
+  # Errors go to the Ruby Console only in debug mode; turning it on also
+  # prints the ones kept so far.
+  def test_errors_print_only_in_debug_mode
+    SimpleCorners::Settings.debug = false
+    err = RuntimeError.new('debug test bug')
+    out, = capture_io { SimpleCorners.log_error('Debug test', err, true) }
+    assert_empty out
+    refute SimpleCorners.debug?
+    out, = capture_io { SimpleCorners.debug = true }
+    assert_match(/debug mode on/, out)
+    assert_match(/Debug test failed: RuntimeError: debug test bug/, out)
+    assert SimpleCorners.debug?
+    out, = capture_io { SimpleCorners.log_error('Debug test 2', err, true) }
+    assert_match(/Debug test 2 failed/, out)
+    out, = capture_io { SimpleCorners.debug = false }
+    assert_empty out
+    refute SimpleCorners.debug?
+    [1, 'false', 'true', nil].each do |odd| # only a real true turns it on
+      Sketchup.write_default(SimpleCorners::Settings::SECTION, 'debug', odd)
+      refute SimpleCorners.debug?, odd.inspect
+    end
+  ensure
+    SimpleCorners::Settings.debug = false
   end
 
   def test_failure_returns_to_select_tool

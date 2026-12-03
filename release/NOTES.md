@@ -14,13 +14,15 @@ is the only file you need (it is also listed under *Assets* below). The
 Updating from an earlier version: uninstall it first, or restart SketchUp
 after installing.
 
-## What's new in 1.2.5
+## What's new in 1.2.6
 
-A bug-fix release. The package is signed.
+A small update. The package is signed.
 
-- **Selection dots when zoomed in close** (SketchUp 2017 to 2024): the dots
-  marking the ends of the selected edges could appear far from where they
-  belong. Ends behind the camera are no longer drawn.
+- Menu and toolbar command names now use title case (e.g. "Smooth New
+  Surfaces", "Revert to Sharp Edge"), following SketchUp's guidelines.
+- **Debug mode:** error details go to the Ruby Console only when you turn it
+  on there with `SimpleCorners.debug = true` (it then also shows the last 20
+  errors that already happened). Useful when reporting a bug.
 
-What changed in 1.2.4 and earlier:
+What changed in 1.2.5 and earlier:
 [CHANGELOG.md](https://github.com/TomaszDzieduszynski/simple-corners/blob/main/CHANGELOG.md).

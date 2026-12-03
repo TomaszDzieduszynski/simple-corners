@@ -10,7 +10,7 @@ src/simple_corners.rb             extension loader (registers "Simple Corners")
 src/simple_corners/main.rb        menus, toolbar, context menu, settings, apply command
 src/simple_corners/tool.rb        interactive tool (picking, preview, Measurements box)
 src/simple_corners/bridge.rb      reads SketchUp geometry, rebuilds faces, edge properties
-src/simple_corners/unround.rb     Revert to sharp edge command (SketchUp side; single-strip
+src/simple_corners/unround.rb     Revert to Sharp Edge command (SketchUp side; single-strip
                                   method; partial revert of a rounded network)
 src/simple_corners/resharpen.rb   revert engine: rebuilds sharp edges/corners (pure Ruby)
 src/simple_corners/core.rb        geometry engine (pure Ruby, no SketchUp API)
@@ -134,7 +134,7 @@ stay inside their original faces (within 2% of the radius where different
 radii meet) and stay convex. Neighbouring triangles of a patch must not fold
 (angle under 45°). The rounded cube converges to the exact volume.
 
-## How Revert to sharp edge works
+## How Revert to Sharp Edge works
 
 Each selected surface (grown across soft edges) is handled on its own, all
 in one undo step; selected pieces of one rounded network are handled
@@ -175,5 +175,5 @@ only after such a merge are counted as skipped.
   tool passes them through unchanged.
 - Faces created by the tools carry an attribute dictionary `SimpleCorners`
   (`op` = operation id, `mode`, `radius`, and since 1.2.1 `segments`,
-  `smooth`). *Revert to sharp edge* uses them to find a rounded network and
+  `smooth`). *Revert to Sharp Edge* uses them to find a rounded network and
   to round its other edges again as they were.

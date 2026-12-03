@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.2.6
+
+- Menu and toolbar command names now use title case (e.g. "Smooth New
+  Surfaces", "Revert to Sharp Edge"), following SketchUp's guidelines.
+- Unexpected errors are no longer written to the Ruby Console unless debug
+  mode is on: type `SimpleCorners.debug = true` there to see them (also the
+  last 20 that happened before). See README, *Good to know*.
+
 ## 1.2.5
 
 - Zoomed in close on SketchUp 2017 to 2024, the dots marking the selected

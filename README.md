@@ -6,7 +6,7 @@ faces with holes.
 
 ## [⬇ Download Simple Corners (simple_corners.rbz)](https://github.com/TomaszDzieduszynski/simple-corners/releases/latest/download/simple_corners.rbz)
 
-Version 1.2.5 · SketchUp 2017 or newer · Windows and Mac · free and open
+Version 1.2.6 · SketchUp 2017 or newer · Windows and Mac · free and open
 source · signed by SketchUp's extension signing service
 
 ![The three tools on the same L-shaped block](docs/images/tools.png)
@@ -29,16 +29,16 @@ restart SketchUp after installing the new one.
 
 ## Tools
 
-![The Simple Corners toolbar: Round Edges, Round Edges Mitred, Bevel Edges, Smooth new surfaces, Smooth / unsmooth, Revert to sharp edge](docs/images/screenshot_tools.png)
+![The Simple Corners toolbar: Round Edges; Round Edges, Mitred; Bevel Edges; Smooth New Surfaces; Smooth / Unsmooth Selection; Revert to Sharp Edge](docs/images/screenshot_tools.png)
 
 | | Tool | What it does |
 |---|---|---|
 | <img src="src/simple_corners/icons/round_24.png" width="24"> | **Round Edges** | Edges become rounded fillets; corners become smooth rounded patches. |
 | <img src="src/simple_corners/icons/sharp_24.png" width="24"> | **Round Edges, Mitred** | Edges become rounded fillets that run on and meet in crisp mitres at the corners. |
 | <img src="src/simple_corners/icons/bevel_24.png" width="24"> | **Bevel Edges** | Edges become flat chamfers; corners become flat facets. |
-| <img src="src/simple_corners/icons/smooth_new_24.png" width="24"> | **Smooth new surfaces** | On/off switch (on by default): new rounded surfaces get smooth, hidden segment lines. |
-| <img src="src/simple_corners/icons/smooth_sel_24.png" width="24"> | **Smooth / unsmooth selection** | Smooths the edges between the selected faces, or unsmooths them if they are already smooth. |
-| <img src="src/simple_corners/icons/unround_24.png" width="24"> | **Revert to sharp edge** | *Experimental.* Turns the selected rounded or bevelled surfaces back into sharp edges and corners; the rest of a rounded network stays rounded. |
+| <img src="src/simple_corners/icons/smooth_new_24.png" width="24"> | **Smooth New Surfaces** | On/off switch (on by default): new rounded surfaces get smooth, hidden segment lines. |
+| <img src="src/simple_corners/icons/smooth_sel_24.png" width="24"> | **Smooth / Unsmooth Selection** | Smooths the edges between the selected faces, or unsmooths them if they are already smooth. |
+| <img src="src/simple_corners/icons/unround_24.png" width="24"> | **Revert to Sharp Edge** | *Experimental.* Turns the selected rounded or bevelled surfaces back into sharp edges and corners; the rest of a rounded network stays rounded. |
 
 ## How to use
 
@@ -85,7 +85,7 @@ do.
   rounds, round first, then scale. Copies of a component scaled
   differently from each other can only match the one you selected.
   Locked groups and components are left as they are.
-- **Revert to sharp edge:** click a rounded or bevelled surface (one click
+- **Revert to Sharp Edge:** click a rounded or bevelled surface (one click
   selects a whole smooth surface; Shift+click adds more) and press the
   button. Select a whole rounded solid to make it sharp again, or only some
   fillets: those edges become sharp and the rest stays rounded as it was.
@@ -99,6 +99,12 @@ do.
   asks first.
 - **No icon in the Extension Manager** is normal: SketchUp shows icons there
   only for extensions listed on its Extension Warehouse.
+- **Debug mode, for reporting a bug:** if a command fails, open the Ruby
+  Console (*Extensions > Developer > Ruby Console*; before SketchUp 2021.1
+  *Window > Ruby Console*) and type `SimpleCorners.debug = true`. The details
+  of the last 20 errors of this session are printed there (and of later ones
+  too); please include them in your report.
+  `SimpleCorners.debug = false` turns it off again.
 
 ## License and credits
 

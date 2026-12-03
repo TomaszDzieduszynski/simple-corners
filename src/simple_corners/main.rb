@@ -86,6 +86,15 @@ module SimpleCorners
       Sketchup.write_default(SECTION, 'smooth', on ? true : false)
     end
 
+    # Debug mode: unexpected errors are written to the Ruby Console.
+    def self.debug?
+      Sketchup.read_default(SECTION, 'debug', false) == true
+    end
+
+    def self.debug=(on)
+      Sketchup.write_default(SECTION, 'debug', on ? true : false)
+    end
+
     def self.engine_opts(mode, radius)
       { :mode => mode, :offset => radius, :segments => segments, :smooth => smooth? }
     end
@@ -257,7 +266,7 @@ module SimpleCorners
       rescue StandardError => err
         # A bug must not break the tool: report it once, show no preview.
         log_error('Preview', err)
-        res[:error] = 'preview not available (details in Window > Ruby Console)'
+        res[:error] = "preview not available (#{DEBUG_HINT})"
         res[:warm] << nil
         next
       end
@@ -357,7 +366,7 @@ module SimpleCorners
     rescue StandardError => err
       model.abort_operation
       log_error(MODE_NAMES[mode], err, true)
-      UI.messagebox("#{MODE_NAMES[mode]} failed: #{err.message}\n(details in Window > Ruby Console)")
+      UI.messagebox("#{MODE_NAMES[mode]} failed: #{err.message}\n(#{DEBUG_HINT})")
       return false
     end
     Settings.radius = radius
@@ -367,15 +376,37 @@ module SimpleCorners
     true
   end
 
-  # Writes an unexpected error to the Ruby Console (once per message unless
-  # always is set), so it can be reported.
+  # Hint shown with an unexpected error.
+  DEBUG_HINT = 'for details type SimpleCorners.debug = true in the Ruby Console'.freeze
+
+  # Keeps an unexpected error (once per message unless always is set) so it
+  # can be reported; writes it to the Ruby Console only in debug mode.
   def self.log_error(what, err, always = false)
     @logged ||= {}
+    @errors ||= []
     key = "#{what}: #{err.class}: #{err.message}"
     return if @logged[key] && !always
+    @logged.clear if @logged.size >= 200
     @logged[key] = true
-    puts "Simple Corners #{VERSION} - #{what} failed: #{err.class}: #{err.message}"
-    puts((err.backtrace || []).first(15).join("\n"))
+    text = "Simple Corners #{VERSION} - #{what} failed: #{err.class}: #{err.message}\n" +
+           (err.backtrace || []).first(15).join("\n")
+    @errors << text
+    @errors.shift while @errors.size > 20
+    puts text if Settings.debug?
+  end
+
+  # Debug mode, from the Ruby Console: SimpleCorners.debug = true (or false).
+  # Saved in the preferences. Turning it on also prints the last 20 errors of
+  # this session, so a failure need not be repeated.
+  def self.debug=(on)
+    Settings.debug = on
+    return unless on
+    puts "Simple Corners #{VERSION}: debug mode on (SimpleCorners.debug = false turns it off)."
+    (@errors || []).each { |t| puts t }
+  end
+
+  def self.debug?
+    Settings.debug?
   end
 
   # Non-blocking message (notification balloon where available).
@@ -405,7 +436,7 @@ module SimpleCorners
       edges = inner.empty? ? all : inner
     end
     if edges.empty?
-      UI.messagebox('Smooth / unsmooth: select faces (e.g. click a rounded surface) or edges first.')
+      UI.messagebox('Smooth / Unsmooth Selection: select faces (e.g. click a rounded surface) or edges first.')
       return false
     end
     on = edges.any? { |e| !e.soft? || !e.smooth? }
@@ -418,8 +449,8 @@ module SimpleCorners
       model.commit_operation
     rescue StandardError => err
       model.abort_operation
-      log_error('Smooth / unsmooth', err, true)
-      UI.messagebox("Smooth / unsmooth failed: #{err.message}\n(details in Window > Ruby Console)")
+      log_error('Smooth / Unsmooth Selection', err, true)
+      UI.messagebox("Smooth / Unsmooth Selection failed: #{err.message}\n(#{DEBUG_HINT})")
       return false
     end
     Sketchup.set_status_text("#{on ? 'Smoothed' : 'Unsmoothed'} #{edges.size} edge(s).", SB_PROMPT)
@@ -452,23 +483,23 @@ module SimpleCorners
       cmds[mode] = cmd
     end
 
-    smooth_cmd = UI::Command.new('Smooth new surfaces') { Settings.smooth = !Settings.smooth? }
+    smooth_cmd = UI::Command.new('Smooth New Surfaces') { Settings.smooth = !Settings.smooth? }
     smooth_cmd.small_icon = icon(:smooth_new, 16)
     smooth_cmd.large_icon = icon(:smooth_new, 24)
-    smooth_cmd.tooltip = 'Smooth new surfaces (on/off)'
+    smooth_cmd.tooltip = 'Smooth New Surfaces (on/off)'
     smooth_cmd.status_bar_text = 'On: new rounded surfaces get soft, smooth edges. Off: their segment lines stay visible.'
     smooth_cmd.set_validation_proc { Settings.smooth? ? MF_CHECKED : MF_UNCHECKED }
 
-    toggle_cmd = UI::Command.new('Smooth / unsmooth selection') { toggle_smooth_selection }
+    toggle_cmd = UI::Command.new('Smooth / Unsmooth Selection') { toggle_smooth_selection }
     toggle_cmd.small_icon = icon(:smooth_sel, 16)
     toggle_cmd.large_icon = icon(:smooth_sel, 24)
-    toggle_cmd.tooltip = 'Smooth / unsmooth selection'
+    toggle_cmd.tooltip = 'Smooth / Unsmooth Selection'
     toggle_cmd.status_bar_text = 'Toggle soft/smooth on the edges between the selected faces (click a rounded surface to select it).'
 
-    unround_cmd = UI::Command.new('Revert to sharp edge') { Unround.run }
+    unround_cmd = UI::Command.new('Revert to Sharp Edge') { Unround.run }
     unround_cmd.small_icon = icon(:unround, 16)
     unround_cmd.large_icon = icon(:unround, 24)
-    unround_cmd.tooltip = 'Revert to sharp edge (experimental)'
+    unround_cmd.tooltip = 'Revert to Sharp Edge (experimental)'
     unround_cmd.status_bar_text = 'Experimental, not perfect: rebuilds the sharp edges and corners under the ' \
                                   'selected rounded or bevelled surfaces by extending the faces around them ' \
                                   'until they meet. Select the whole rounded surface (click it). Unusual shapes ' \
@@ -480,7 +511,7 @@ module SimpleCorners
     menu.add_item(smooth_cmd)
     menu.add_item(toggle_cmd)
     menu.add_item(unround_cmd)
-    menu.add_item('Radius and segments...') { Settings.dialog }
+    menu.add_item('Radius and Segments...') { Settings.dialog }
 
     tb = UI::Toolbar.new('Simple Corners')
     MODES.each { |m| tb.add_item(cmds[m]) }
@@ -507,10 +538,10 @@ module SimpleCorners
         r = Settings.radius.to_l.to_s
         MODES.each { |m| sub.add_item("#{MODE_NAMES[m]} (#{r})") { apply(m, Settings.radius) } }
         sub.add_separator
-        MODES.each { |m| sub.add_item("#{MODE_NAMES[m]} tool...") { activate_tool(m) } }
+        MODES.each { |m| sub.add_item("#{MODE_NAMES[m]} Tool...") { activate_tool(m) } }
         sub.add_separator
-        sub.add_item('Smooth / unsmooth selection') { toggle_smooth_selection }
-        sub.add_item('Revert to sharp edge') { Unround.run }
+        sub.add_item('Smooth / Unsmooth Selection') { toggle_smooth_selection }
+        sub.add_item('Revert to Sharp Edge') { Unround.run }
       end
     end
 

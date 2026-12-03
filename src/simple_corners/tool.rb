@@ -220,19 +220,19 @@ module SimpleCorners
         menu.set_validation_proc(id) { m == @mode ? MF_CHECKED : MF_UNCHECKED }
       end
       menu.add_separator
-      sid = menu.add_item('Smooth new surfaces') do
+      sid = menu.add_item('Smooth New Surfaces') do
         Settings.smooth = !Settings.smooth?
         update_ui
       end
       menu.set_validation_proc(sid) { Settings.smooth? ? MF_CHECKED : MF_UNCHECKED }
-      menu.add_item('Radius and segments...') do
+      menu.add_item('Radius and Segments...') do
         Settings.dialog
         @res_key = nil
         refresh_preview
         update_ui
         view.invalidate
       end
-      menu.add_item('Clear selection') do
+      menu.add_item('Clear Selection') do
         @model.selection.clear
         to_select_state
         refresh_preview
